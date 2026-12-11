@@ -1,0 +1,31 @@
+@startuml secuencia_login
+actor Usuario
+participant "Login.html" as L
+participant "Code.gs" as C
+participant "Seguridad.gs" as S
+participant "Db.gs" as DB
+database "Hoja USUARIOS" as U
+database "Hoja SESIONES" as SES
+
+Usuario -> L : ingresa Usuario y Contraseña
+L -> C : iniciarSesion(usuario, clave)
+C -> S : validarCredenciales(usuario, clave)
+S -> DB : buscarUsuario(usuario)
+DB -> U : leer fila (ClaveHash, Salt, Rol)
+U --> DB : fila del usuario
+DB --> S : {ClaveHash, Salt, Rol}
+S -> S : recalcula hash = SHA256(clave + salt, 1000 iteraciones)
+alt hash calculado == ClaveHash
+  S -> DB : crearToken(usuario, rol, 8h)
+  DB -> SES : insertar Token
+  SES --> DB : ok
+  DB --> S : token
+  S --> C : {ok: true, rol, token}
+  C --> L : {ok: true, rol, token}
+  L --> Usuario : redirige al dashboard según rol (Jefe o Secretaria)
+else hash no coincide o usuario inexistente
+  S --> C : {ok: false, mensaje: "Usuario o contraseña incorrectos"}
+  C --> L : mensaje genérico (no revela si el usuario existe)
+  L --> Usuario : alerta de error, permanece en Login
+end
+@enduml

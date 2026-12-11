@@ -1,0 +1,41 @@
+<nav class="navbar navbar-expand-lg navbar-dark sas-navbar mb-4">
+  <div class="container-fluid">
+    <span class="navbar-brand">🧵 Sastrería Elegante</span>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navSas" aria-label="Menú">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navSas">
+      <ul class="navbar-nav me-auto" id="navLinks"></ul>
+      <span class="navbar-text text-white-50 small me-3" id="navUsuario"></span>
+      <button id="btnSalir" class="btn btn-outline-light btn-sm">Salir</button>
+    </div>
+  </div>
+</nav>
+<script>
+  (function () {
+    var enlaces = window.APP.rol === 'Jefe'
+      ? [['dashboard', 'Inicio'], ['clientes', 'Clientes'], ['pedidos', 'Pedidos'],
+         ['talleristas', 'Talleristas'], ['asignaciones', 'Asignaciones'],
+         ['pagos', 'Pagos'], ['reportes', 'Reportes'], ['usuarios', 'Usuarios']]
+      : [['dashboardsec', 'Inicio'], ['clientes', 'Clientes'], ['pedidos', 'Pedidos'],
+         ['finalizacion', 'Finalización']];
+
+    document.getElementById('navUsuario').textContent =
+      window.APP.nombre + ' (' + window.APP.rol + ')';
+
+    var ul = document.getElementById('navLinks');
+    ul.innerHTML = enlaces.map(function (e) {
+      return '<li class="nav-item"><a class="nav-link" data-page="' + e[0] + '">' + e[1] + '</a></li>';
+    }).join('');
+
+    enlazarPaginas();
+
+    document.getElementById('btnSalir').addEventListener('click', function () {
+      api('cerrarSesion', [], function () {
+        google.script.run.withSuccessHandler(function (url) {
+          window.top.location.href = url + '?page=login';
+        }).getAppUrl();
+      });
+    });
+  })();
+</script>

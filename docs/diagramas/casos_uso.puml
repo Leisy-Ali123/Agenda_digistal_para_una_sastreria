@@ -1,0 +1,71 @@
+@startuml casos_uso
+left to right direction
+actor "Jefe" as Jefe
+actor "Secretaria" as Secretaria
+
+rectangle "Agenda Digital Sastrería Elegante" {
+  usecase "CU-01 Autenticación de Usuario" as UC1
+  usecase "CU-02 Registrar Pedido y Medidas (por prenda)" as UC2
+  usecase "CU-03 Asignar Trabajo a Tallerista" as UC3
+  usecase "CU-04 Solicitar y Aprobar Adelanto" as UC4
+  usecase "CU-05 Liquidar Pagos por Tallerista" as UC5
+  usecase "CU-06 Registrar Finalización de Trabajos" as UC6
+  usecase "CU-07 Consultar Reportes" as UC7
+  usecase "CU-08 Gestionar Usuarios" as UC8
+  usecase "CU-09 Buscar Cliente y Tallerista en las Tablas" as UC9
+}
+
+Jefe --> UC1
+Jefe --> UC2
+Jefe --> UC3
+Jefe --> UC4
+Jefe --> UC5
+Jefe --> UC6
+Jefe --> UC7
+Jefe --> UC8
+Secretaria --> UC1
+Secretaria --> UC2
+Secretaria --> UC3
+Secretaria --> UC6
+Jefe --> UC9
+Secretaria --> UC9
+
+UC2 ..> UC1 : <<include>>
+UC3 ..> UC1 : <<include>>
+UC4 ..> UC1 : <<include>>
+UC5 ..> UC1 : <<include>>
+UC6 ..> UC1 : <<include>>
+UC7 ..> UC1 : <<include>>
+UC8 ..> UC1 : <<include>>
+UC9 ..> UC1 : <<include>>
+
+note right of UC2
+  El pedido lleva 1, 2 o las 3 prendas
+  (Traje, Chaleco, Pantalón); las medidas
+  se registran POR PRENDA. La Secretaria
+  registra el Abono (Bs) y la prenda
+  Cancelada; el Jefe marca Cancelado
+  (pago total) y FechaPago.
+end note
+
+note right of UC4
+  REST-01: solo si antigüedad >= 6 meses.
+  Cada adelanto recibe un número
+  correlativo (AD-0001, ...) y su monto
+  se expresa en Bs.
+end note
+
+note bottom of UC5
+  REST-02: solo asignaciones "Concluido"
+  con FechaEntregaReal en el periodo y
+  cuya prenda NO esté cancelada.
+  Montos en Bs.
+end note
+
+note left of UC9
+  CU-09: búsqueda de clientes (por CI
+  o Nombre) y talleristas (por CI o
+  Nombre) en las tablas; disponible
+  para Jefe y Secretaria.
+end note
+@enduml

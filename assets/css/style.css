@@ -1,0 +1,137 @@
+/* Estilos personalizados - Agenda Digital Sastrería */
+/* Estilos personalizados - Agenda Digital Sastrería */
+/* Fondo elegante inspirado en telas de sastrería */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(230, 126, 34, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(
+      135deg,
+      #e5cd9b
+    );
+
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Tarjeta principal de acceso */
+
+/* Continúa aquí el resto de tus estilos actuales */
+:root {
+  --sas-cafe: #8B4513;
+  --sas-cafe-oscuro: #6f3610;
+  --sas-naranja: #E67E22;
+  --sas-naranja-oscuro: #cf6d15;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  transition: transform 0.2s ease;
+}
+
+/* Navbar institucional (café) */
+.navbar-sastreria {
+  background-color: var(--sas-cafe);
+}
+.navbar-sastreria .navbar-brand,
+.navbar-sastreria .nav-link,
+.navbar-sastreria .navbar-text {
+  color: rgba(255, 255, 255, 0.9);
+}
+.navbar-sastreria .navbar-brand {
+  font-weight: 600;
+}
+.navbar-sastreria .nav-link:hover,
+.navbar-sastreria .nav-link:focus {
+  color: #fff;
+}
+
+/* Utilidades de color */
+.bg-sastreria { background-color: var(--sas-cafe) !important; color: #fff; }
+.text-sastreria { color: var(--sas-cafe) !important; }
+.text-naranja { color: var(--sas-naranja) !important; }
+
+.btn-sastreria {
+  background-color: var(--sas-cafe);
+  border-color: var(--sas-cafe);
+  color: #fff;
+}
+.btn-sastreria:hover,
+.btn-sastreria:focus {
+  background-color: var(--sas-cafe-oscuro);
+  border-color: var(--sas-cafe-oscuro);
+  color: #fff;
+}
+.btn-naranja {
+  background-color: var(--sas-naranja);
+  border-color: var(--sas-naranja);
+  color: #fff;
+}
+.btn-naranja:hover,
+.btn-naranja:focus {
+  background-color: var(--sas-naranja-oscuro);
+  border-color: var(--sas-naranja-oscuro);
+  color: #fff;
+}
+
+/* Encabezados de tabla institucionales */
+.table-sastreria thead {
+  background-color: var(--sas-cafe);
+  color: #fff;
+}
+
+/* Tarjetas del menú */
+.tarjeta-menu {
+  border-left: 5px solid var(--sas-naranja);
+  color: #212529;
+}
+.tarjeta-menu:hover {
+  border-left-color: var(--sas-cafe);
+}
+.tarjeta-menu h5 {
+  color: var(--sas-cafe);
+  margin-bottom: 0.25rem;
+}
+.tarjeta-menu small {
+  color: #6c757d;
+}
+#fondo{
+background-image: url('../img/fondo.jpg');
+background-size: cover;       /* Cubre todo el espacio sin deformarse */
+background-position: left;  /* Centra la imagen */
+background-repeat: no-repeat; /* Evita que se repita como mosaico */
+height: 100vh;  
+}
+
+/* Pestaña activa del menú */
+.navbar-sastreria .navbar-nav .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-bottom: 3px solid #ffb347;
+    border-radius: 5px 5px 0 0;
+    font-weight: bold;
+}
+
+/* Efecto al pasar el mouse */
+.navbar-sastreria .navbar-nav .nav-link:hover {
+    color: #ffcc80 !important;
+    background-color: rgba(255, 255, 255, 0.10);
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+/* Efecto al pasar el mouse */
+.navbar-sastreria .nav-link:hover {
+    color: #f3efe9 !important;
+    background-color: rgba(255, 255, 255, 0.10);
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
