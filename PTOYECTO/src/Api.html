@@ -1,0 +1,57 @@
+<script>
+  // Estado de la aplicación inyectado por el servidor.
+  window.APP = window.APP || { token: '', rol: '', nombre: '' };
+
+  /**
+   * Invoca una función de servidor inyectando automáticamente el token de sesión.
+   * Uso: api('listarClientes', [], function (rows) { ... });
+   */
+  function api(nombre, args, onOk, onErr) {
+    args = args || [];
+    var runner = google.script.run
+      .withSuccessHandler(onOk || function () {})
+      .withFailureHandler(onErr || function (err) {
+        alert(err && err.message ? err.message : 'Error de conexión con el servidor.');
+      });
+    runner[nombre].apply(runner, [window.APP.token].concat(args));
+  }
+
+  /** Construye los enlaces de todos los elementos con [data-page], añadiendo el token. */
+  function enlazarPaginas() {
+    google.script.run.withSuccessHandler(function (url) {
+      document.querySelectorAll('[data-page]').forEach(function (a) {
+        a.href = url + '?page=' + a.dataset.page + '&token=' + encodeURIComponent(window.APP.token);
+      });
+    }).getAppUrl();
+  }
+
+  /** Muestra una alerta temporal por id. */
+  function aviso(id, msg, tipo) {
+    var a = document.getElementById(id);
+    if (!a) { alert(msg); return; }
+    a.textContent = msg;
+    a.className = 'alert alert-' + (tipo || 'success');
+    a.classList.remove('d-none');
+    setTimeout(function () { a.classList.add('d-none'); }, 3000);
+  }
+
+  /** Clase de badge según el estado del pedido/asignación. */
+  function badgeEstado(e) {
+    if (e === 'Concluido') return 'bg-success';
+    if (e === 'Asignado') return 'bg-info text-dark';
+    if (e === 'Liquidado') return 'bg-secondary';
+    return 'bg-warning text-dark';
+  }
+
+  /** Formatea un monto monetario en Bolivianos (MON-01). */
+  function fmtMoney(n) {
+    return 'Bs ' + (Number(n) || 0).toFixed(2);
+  }
+
+  /** Escapa texto para insertarlo de forma segura en HTML. */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+</script>

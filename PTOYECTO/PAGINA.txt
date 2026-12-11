@@ -1,0 +1,20 @@
+https://leisy-ali123.github.io/AGENDA-DIGITAL-SASTRERIA/
+ jefe Sassm116s96
+secretaria secretaria123
+Probablemente te refieres a Supabase (a veces pronunciado o escrito como "subbase"), una plataforma en la nube de código abierto que te permite alojar, administrar y conectar tu base de datos de forma rápida y sencilla.
+Funciona como un Backend-as-a-Service (BaaS) y es la alternativa libre más popular a Firebase de Google.
+
+¿Qué ofrece Supabase para tu proyecto?
+
+• Base de datos PostgreSQL. Cada proyecto te entrega una base de datos relacional completa en PostgreSQL, uno de los motores más potentes y estándar de la industria.
+• Interfaz visual y SQL. Puedes crear tablas y editar datos fácilmente desde una hoja de cálculo visual en su panel, o escribir consultas SQL avanzadas directamente.
+• APIs automáticas. Al crear tus tablas, Supabase genera al instante APIs REST y GraphQL listas para conectar con tu página web o aplicación móvil.
+• Herramientas integradas. Además de guardar tus datos, incluye sistema de inicio de sesión de usuarios (autenticación), almacenamiento de archivos (imágenes, videos) y actualizaciones en tiempo real.
+• Cero mantenimiento de servidores. Ellos se encargan de la infraestructura, la seguridad y las copias de seguridad diarias.
+
+¿Cómo empezar a colocar tu base de datos allí?
+
+1. Crea una cuenta gratuita. Ingresa al sitio web oficial de Supabase y regístrate (su plan gratuito es muy generoso para proyectos pequeños o medianos).
+2. Inicia un nuevo proyecto. Elige un nombre, crea una contraseña segura para tu base de datos y selecciona la región del servidor más cercana a tus usuarios.
+3. Crea o importa tus tablas. Usa el Editor de tablas para armar tu estructura manualmente, importa un archivo CSV, o pega tu código en el Editor SQL si ya tienes el diseño listo.
+4. Conecta tu aplicación. Copia la URL del proyecto y la clave API desde la sección de configuración para enlazarla con tu código o herramientas sin código (como Lovable, FlutterFlow o n8n

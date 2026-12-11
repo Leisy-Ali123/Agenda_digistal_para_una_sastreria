@@ -1,0 +1,32 @@
+@startuml actividades
+start
+:Login (Jefe o Secretaria);
+:Registrar / capturar Cliente;
+:Tomar Pedido (1 a 3 prendas: Traje, Chaleco, Pantalón) y registrar Medidas por prenda;
+:Asignar trabajo a Tallerista (asignación inicial o del Jefe);
+:Tallerista confecciona la prenda;
+
+if (¿Prenda terminada y entregada por el tallerista?) then (no)
+  :permanece en estado "Asignado";
+  stop
+else (sí — la Secretaria confirma)
+  :Registrar Finalización (Concluido + FechaEntregaReal);
+  if (¿El Jefe registra un adelanto?) then (sí)
+    if (¿Antigüedad del tallerista >= 6 meses? — REST-01) then (sí)
+      :Registrar monto del adelanto (Bs, con número correlativo AD-0001);
+    else (no)
+      :Bloquear adelanto - "No aplica para adelanto. Antigüedad insuficiente.";
+    endif
+  endif
+  :Liquidación: seleccionar tallerista y rango de fechas;
+  :Agrupar asignaciones "Concluido" con FechaEntregaReal del periodo y prenda NO cancelada (REST-02);
+  :TotalNeto (Bs) = Suma(CostoConfeccion) - Suma(Adelantos del periodo);
+  if (¿El Jefe confirma el pago?) then (sí)
+    :Marcar trabajos como "Liquidado";
+    stop
+  else (no)
+    :Se conserva el detalle sin liquidar;
+    stop
+  endif
+endif
+@enduml

@@ -1,0 +1,267 @@
+\documentclass[12pt,letterpaper]{report}
+
+% ---------- Paquetes ----------
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault} % Arial (Helvetica) en todo el documento
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+\onehalfspacing
+
+\definecolor{cafe}{RGB}{139,69,19}
+\definecolor{naranja}{RGB}{230,126,34}
+
+\lstset{basicstyle=\ttfamily\small, breaklines=true, frame=single}
+
+\begin{document}
+
+% ==================== PORTADA ====================
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\bfseries AGENDA DIGITAL \\[0.3cm] ``SASTRERÍA ELEGANTE'' \\[0.5cm]}
+  {\large Aplicación web con Google Apps Script y Bootstrap 5 \\[2cm]}
+  {\Large Informe Técnico Final \\[3cm]}
+  {\large Autor: [Nombre del Autor] \\[0.3cm]}
+  {\large Fecha: \today}
+  \vfill
+  {\color{cafe}\rule{\textwidth}{2pt}}
+  \vspace{0.5cm}
+  {\color{naranja}\rule{\textwidth}{2pt}}
+\end{titlepage}
+
+% ==================== AGRADECIMIENTO ====================
+\chapter*{Agradecimientos}
+\addcontentsline{toc}{chapter}{Agradecimientos}
+A nuestras familias, por el apoyo constante durante el desarrollo de este proyecto. A los docentes que guiaron el proceso de análisis y diseño, y a todos quienes colaboraron en la elaboración de este informe.
+
+% ==================== ÍNDICE ====================
+\tableofcontents
+\clearpage
+
+% ==================== RESUMEN ====================
+\chapter*{Resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+El presente proyecto consiste en el diseño e implementación de la Agenda Digital ``Sastrería Elegante'', una aplicación web liviana construida con Google Apps Script, Bootstrap 5.3 y Google Sheets como base de datos. El sistema permite al \textbf{Jefe} consultar/visualizar las tablas operativas (clientes, pedidos y medidas, talleristas, asignación de trabajos y finalizaciones) y gestionar los módulos de \textbf{Pagos y Liquidaciones} (adelantos con REST-01 y liquidación con REST-02), \textbf{Reportes} y \textbf{Usuarios}, mientras que la \textbf{Secretaria} realiza todo el registro del sistema: clientes y medidas, toma de pedidos con asignación inicial y registro de finalización de trabajos. Los talleristas no son usuarios del sistema: existen únicamente como registros para el seguimiento y la liquidación. La autenticación es segura (hash SHA-256 con salt y 1000 iteraciones, token de sesión de 8 horas) y se aplican reglas de negocio automatizadas como la antigüedad mínima de 6 meses para adelantos y la liquidación solo por prendas concluidas con fecha real. Las medidas se registran por prenda y cada prenda del pedido registra su cancelación y su pago (abono y total) en Bolivianos (Bs). Se aplicó una metodología de desarrollo ágil, con análisis de requerimientos, diseño UML, implementación y pruebas. Los resultados evidencian una mejora sustancial frente a la gestión manual en papel.
+
+\textbf{Palabras clave:} sastrería, Google Apps Script, Bootstrap 5, gestión, agenda digital, seguridad, liquidación de pagos.
+
+\clearpage
+
+% ==================== INTRODUCCIÓN ====================
+\chapter{Introducción}
+
+\section{Contexto y problema}
+La Sastrería Elegante cuenta con un equipo de 15 a 20 talleristas que trabajan bajo demanda o destajo. La gestión de clientes, prendas, medidas, pedidos y asignaciones se realiza de forma manual en papel, lo que ocasiona retrasos en entregas, pérdida de medidas y falta de control sobre la productividad de los talleristas y sobre las reglas financieras de adelantos y liquidaciones.
+
+\section{Justificación}
+Una agenda digital permite centralizar la información, reducir errores, automatizar reglas financieras y mejorar la trazabilidad de cada pedido, con una interfaz responsiva accesible desde computadoras y tablets dentro del taller.
+
+\section{Objetivos}
+\subsection{Objetivo general}
+Digitalizar la gestión operativa de la sastrería mediante una aplicación web con Google Apps Script y Bootstrap 5 que centralice pedidos, medidas, asignaciones, adelantos y liquidaciones.
+
+\subsection{Objetivos específicos}
+\begin{itemize}
+  \item Implementar una interfaz responsiva en español con componentes Bootstrap 5.3 y colores institucionales.
+  \item Establecer control de acceso con dos roles: \textbf{Jefe} y \textbf{Secretaria}, sin cuentas para talleristas.
+  \item Asegurar el login con hash SHA-256 + salt único + 1000 iteraciones y sesión con token de 8 horas.
+  \item Automatizar las reglas de adelantos por antigüedad (REST-01) y de liquidación por prendas concluidas (REST-02).
+  \item Permitir el registro de clientes, pedidos, medidas, talleristas, asignaciones y liquidaciones.
+\end{itemize}
+
+\section{Marco metodológico}
+\subsection{Tipo de investigación}
+Aplicada, de nivel descriptivo-proyectivo, con enfoque mixto.
+
+\subsection{Método}
+Se empleó el método de desarrollo de software ágil (prototipado iterativo), con fases de análisis, diseño, implementación y evaluación.
+
+\subsection{Técnicas e instrumentos}
+\begin{itemize}
+  \item Entrevista al personal del taller.
+  \item Observación directa del flujo de confección.
+  \item Diagramas UML como instrumentos de modelado.
+\end{itemize}
+
+\subsection{Población y muestra}
+Personal de la sastrería: un jefe, una secretaria y los talleristas como registros del catálogo.
+
+\subsection{Cronograma de actividades}
+\begin{enumerate}
+  \item Recolección de requerimientos (semana 1).
+  \item Análisis y diseño UML (semana 2).
+  \item Implementación y pruebas (semanas 3--4).
+  \item Documentación (semana 5).
+\end{enumerate}
+
+\clearpage
+
+% ==================== MARCO TEÓRICO ====================
+\chapter{Marco Teórico}
+\section{Google Apps Script}
+Plataforma de desarrollo en la nube de Google para crear aplicaciones web integradas con Workspace (Sheets, Drive, Gmail). Permite publicar Web Apps con HtmlService.
+
+\section{Bootstrap 5}
+Framework CSS para interfaces responsivas mediante su sistema de cuadrícula y componentes como navbar, card, table y modal.
+
+\section{Roles y control de acceso}
+El sistema distingue dos roles de usuario: \textbf{Jefe} (acceso completo: clientes, pedidos y medidas, talleristas, asignación, pagos y liquidaciones, reportes) y \textbf{Secretaria} (captura operativa diaria: clientes y medidas, toma de pedidos, asignación inicial y registro de finalización). Los \textbf{talleristas no son usuarios del sistema} (LÍM-01): no poseen credenciales ni interfaz y existen solo como registros para seguimiento y liquidación. La validación de credenciales se realiza únicamente en el servidor.
+
+\section{Seguridad de la información}
+Las contraseñas se almacenan con hash SHA-256, un salt único por usuario y 1000 iteraciones; nunca en texto plano. El login muestra un mensaje genérico (\emph{``Usuario o contraseña incorrectos''}) sin revelar si el usuario existe. Cada sesión genera un token almacenado en la hoja SESIONES con expiración de 8 horas, y el rol se valida tanto en el enrutado de páginas como en cada operación de servidor. No existen credenciales demo \emph{hardcodeadas}: la función \texttt{setup()} genera contraseñas temporales aleatorias y las muestra una sola vez en el log.
+
+\section{Base de datos en la nube}
+Google Sheets funciona como repositorio tabular de datos con nueve hojas: USUARIOS, CLIENTES, PEDIDOS, PRENDAS, MEDIDAS, TALLERISTAS, ASIGNACIONES, ADELANTOS y SESIONES.
+
+\section{Reglas de negocio}
+\begin{itemize}
+  \item \textbf{REST-01 (Antigüedad para adelantos):} solo se autoriza un adelanto si el tallerista tiene una antigüedad $\ge$ 6 meses; en caso contrario el sistema bloquea la acción. Cada adelanto se registra con un número correlativo (\texttt{AD-0001}, \texttt{AD-0002}, ...) y su monto en \textbf{Bs}.
+  \item \textbf{REST-02 (Liquidación por prenda terminada):} solo se computan las asignaciones en estado ``Concluido'' con \texttt{FechaEntregaReal} dentro del periodo y cuya prenda no esté cancelada.
+  \item \textbf{MON-01 (Moneda del sistema):} toda la información monetaria (costos de confección, abonos de clientes, adelantos a talleristas y liquidaciones) se registra y expresa en Bolivianos (\textbf{Bs}).
+\end{itemize}
+
+\clearpage
+
+% ==================== ANÁLISIS ====================
+\chapter{Análisis}
+\section{Análisis de requerimientos}
+Se documentaron 18 requerimientos funcionales (login validado con hash, roles Jefe/Secretaria, CRUD de clientes con CI/celular/dirección y baja lógica, pedidos y medidas con 1 a 3 prendas por pedido, registro de medidas por prenda, cancelación y pago por prenda, catálogo de talleristas con fecha de ingreso y costo, asignación de trabajos, adelantos con REST-01, registro de finalización, liquidación con REST-02, reportes, búsqueda de clientes y talleristas en las tablas, persistencia en Google Sheets, mensajes de confirmación, sesión con token y cierre de sesión) y 11 no funcionales (usabilidad, responsividad, rendimiento, seguridad de contraseñas, autenticación, autorización por rol, gestión de secretos, integridad de datos, mantenibilidad, compatibilidad e identidad visual).
+
+\section{Casos de uso}
+Los casos de uso del sistema son: CU-01 Autenticación de Usuario (Jefe y Secretaria); CU-02 Registrar Pedido y Medidas (Jefe y Secretaria, con selección de 1 a 3 prendas del catálogo y medidas por cada prenda, registro de abono en Bs y cancelación/pago por prenda); CU-03 Asignar Trabajo a Tallerista (Jefe y Secretaria); CU-04 Solicitar y Aprobar Adelanto (Jefe, con verificación de antigüedad $\ge$ 6 meses, número correlativo \texttt{AD-0001} y monto en Bs); y CU-05 Liquidar Pagos por Tallerista (Jefe, con consolidación de prendas ``Concluido'' no canceladas y descuento de adelantos). Además: CU-06 Registrar Finalización de Trabajos (Jefe y Secretaria); CU-07 Consultar Reportes (Jefe); CU-08 Gestionar Usuarios (Jefe); y CU-09 Buscar Cliente y Tallerista en las Tablas (Jefe y Secretaria, filtra las tablas de consulta por \texttt{CI} o Nombre en tiempo real).
+
+\section{Diagramas UML}
+\begin{figure}[H]
+  \centering
+  % Exportar casos_uso.puml a PNG y colocarlo en figuras/
+  \includegraphics[width=0.8\textwidth]{figuras/casos_uso.png}
+  \caption{Diagrama de casos de uso}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/clases.png}
+  \caption{Diagrama de clases}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/secuencia_login.png}
+  \caption{Diagrama de secuencia (login con hash + salt y token de sesión)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\textwidth]{figuras/actividades.png}
+  \caption{Diagrama de actividades (flujo de confección, adelanto y liquidación)}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/componentes.png}
+  \caption{Diagrama de componentes}
+\end{figure}
+
+\clearpage
+
+% ==================== DISEÑO ====================
+\chapter{Diseño}
+\section{Arquitectura}
+Web App de Apps Script con estructura por capas: vistas HTML, controladores .gs y persistencia en Google Sheets.
+
+\section{Diseño de base de datos}
+El modelo está compuesto por nueve hojas: USUARIOS (Id, Nombre, Usuario, ClaveHash, Salt, Rol, Activo), CLIENTES (Id, CI, Nombre, Celular, Direccion, Activo), PEDIDOS (Id, NumPedido, ClienteCI, FechaPedido, FechaEntrega, Estado, Activo), PRENDAS (Id, NumPedido, Prenda, Cancelada, Abono, Cancelado, FechaPago), MEDIDAS (Id, NumPedido, Prenda, Pecho, Cintura, Cadera, Largo, Hombro, Manga, Cuello, Observaciones), TALLERISTAS (Id, CI, Nombre, Celular, FechaIngreso, CostoConfeccion, Activo), ASIGNACIONES (Id, NumPedido, TalleristaCI, Estado, FechaEntregaReal, CostoConfeccion), ADELANTOS (Id, Numero, TalleristaCI, Monto, Fecha, Usuario) y SESIONES (Token, Usuario, Rol, Expira). Toda la información monetaria se expresa en Bolivianos (Bs). El diccionario de datos completo se documenta en \texttt{docs/04}.
+
+\section{Diseño de interfaces}
+Menú principal del Jefe con siete módulos: Clientes; Pedidos y Medidas; Talleristas; Asignación de Trabajos; Pagos y Liquidaciones; Reportes; y Usuarios. La Secretaria dispone de tres módulos: Captura de Clientes y Medidas; Toma de Pedidos; y Registro de Finalización de Trabajos. Todas las tablas de consulta incluyen un campo de búsqueda que filtra en tiempo real clientes (por \texttt{CI} o Nombre) y talleristas (por \texttt{CI} o Nombre), disponible para el Jefe y la Secretaria.
+
+\begin{lstlisting}
++-------------------------------------------+
+|  Sastrería Elegante - Jefe      [Salir]    |
++-------------------------------------------+
+|  MENU PRINCIPAL                           |
+|  +----------+ +----------+ +----------+   |
+|  |CLIENTES  | | PEDIDOS  | |TALLERIST.|   |
+|  |          | | Y MEDIDAS| |          |   |
+|  +----------+ +----------+ +----------+   |
+|  +----------+ +----------+ +----------+   |
+|  |ASIGNACION| |PAGOS Y   | |REPORTES  |   |
+|  |DE TRABAJ | |LIQUID.   | |          |   |
+|  +----------+ +----------+ +----------+   |
+|  +----------+                             |
+|  |USUARIOS |                             |
+|  +----------+                             |
++-------------------------------------------+
+\end{lstlisting}
+
+\clearpage
+
+% ==================== IMPLEMENTACIÓN ====================
+\chapter{Implementación}
+La implementación se realizó en Google Apps Script con organización de archivos estándar:
+
+\begin{lstlisting}
+src/
+├── appsscript.json
+├── Code.gs          # doGet + enrutador + autorización por rol
+├── Seguridad.gs     # hash SHA-256 + salt + login + token (8h)
+├── Db.gs            # acceso a Google Sheets (9 hojas)
+├── Clientes.gs / Pedidos.gs / Medidas.gs
+├── Talleristas.gs / Asignaciones.gs
+├── Adelantos.gs / Liquidaciones.gs / Reportes.gs
+├── Setup.gs         # crea hojas y genera claves temporales aleatorias
+└── *.html           # vistas y parciales
+\end{lstlisting}
+
+El inicio de sesión valida las credenciales en el servidor: \texttt{Seguridad.gs} recupera el \texttt{Salt} y el \texttt{ClaveHash} del usuario, recalcula el hash SHA-256 con 1000 iteraciones y, si coincide, crea un token en la hoja SESIONES con expiración de 8 horas. Ante un error, siempre responde \emph{``Usuario o contraseña incorrectos''}. El rol se valida tanto al enrutar las páginas (\texttt{doGet}) como en cada operación de servidor, por lo que la Web App no es anónima.
+
+La Secretaria captura clientes, medidas, pedidos y finalizaciones de trabajos, mientras que el Jefe administra clientes, talleristas, asignaciones, adelantos (con verificación de antigüedad $\ge$ 6 meses), liquidaciones (solo asignaciones ``Concluido'' con \texttt{FechaEntregaReal}) y reportes. La función \texttt{setup()} crea las nueve hojas y genera contraseñas temporales aleatorias que se muestran una sola vez en el log del editor.
+
+\clearpage
+
+% ==================== CONCLUSIONES ====================
+\chapter{Conclusiones y Recomendaciones}
+\section{Conclusiones}
+\begin{itemize}
+  \item Se logró digitalizar la gestión operativa de la sastrería con una Web App funcional que centraliza pedidos, medidas, asignaciones, adelantos y liquidaciones.
+  \item La diferenciación de roles Jefe/Secretaria garantiza permisos adecuados para cada perfil, mientras que los talleristas permanecen como registros del sistema, simplificando la seguridad y la operativa.
+  \item La seguridad quedó implementada como un logro del proyecto: contraseñas con hash SHA-256 + salt único + 1000 iteraciones, token de sesión con expiración de 8 horas, autorización por rol en servidor y ausencia de credenciales demo \emph{hardcodeadas}.
+  \item Las reglas financieras (REST-01 para adelantos y REST-02 para liquidación) se automatizaron, eliminando errores de cálculo manual.
+  \item El uso de Bootstrap 5 permitió una interfaz responsiva y de rápida implementación.
+\end{itemize}
+
+\section{Recomendaciones}
+\begin{itemize}
+  \item Incorporar un módulo de medidas más detallado con imágenes de referencia.
+  \item Generar reportes exportables a PDF desde la misma aplicación.
+  \item Implementar un respaldo automático periódico de las hojas de Google Sheets.
+  \item Capacitar a la Secretaria en los módulos de captura operativa diaria.
+  \item Definir una política de rotación de contraseñas y revocación de sesiones.
+\end{itemize}
+
+\clearpage
+
+% ==================== BIBLIOGRAFÍA ====================
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Bibliografía}
+
+\bibitem{google2024} Google. (2024). \textit{Apps Script documentation}. Recuperado de https://developers.google.com/apps-script
+
+\bibitem{bootstrap2024} Bootstrap. (2024). \textit{Bootstrap 5.3 documentation}. Recuperado de https://getbootstrap.com/docs/5.3/
+
+\bibitem{sommerville2016} Sommerville, I. (2016). \textit{Ingeniería de software} (10.ª ed.). Pearson Educación.
+
+\bibitem{pressman2015} Pressman, R. S. y Maxim, B. R. (2015). \textit{Ingeniería del software: un enfoque práctico} (8.ª ed.). McGraw-Hill.
+
+\end{thebibliography}
+
+\end{document}

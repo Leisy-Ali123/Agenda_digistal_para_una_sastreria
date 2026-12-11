@@ -1,0 +1,8 @@
+<script>
+  // Modo consulta: el Jefe visualiza las pantallas de registro operativo;
+  // la Secretaria es quien registra (división de roles, NUEVO.md).
+  if (window.APP && window.APP.rol === 'Jefe') {
+    document.querySelectorAll('#form input, #form select, #form textarea, #form button, tbody button')
+      .forEach(function (el) { el.disabled = true; });
+  }
+</script>

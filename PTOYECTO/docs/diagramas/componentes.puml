@@ -1,0 +1,57 @@
+@startuml componentes
+package "Navegador Web (UI)" {
+  [Login.html]
+  [DashboardJefe.html] as DJ
+  [DashboardSecretaria.html] as DS
+  [CRUDs (.html)] as CR
+}
+
+package "Google Apps Script (src/)" {
+  [Code.gs] as COD
+  [Seguridad.gs] as SEG
+  [Db.gs] as DBG
+  [Clientes.gs / Pedidos.gs / Medidas.gs] as C1
+  [Talleristas.gs / Asignaciones.gs] as C2
+  [Adelantos.gs / Liquidaciones.gs / Reportes.gs] as C3
+}
+
+database "Google Sheets" as DB {
+  [USUARIOS]
+  [CLIENTES]
+  [PEDIDOS]
+  [PRENDAS]
+  [MEDIDAS]
+  [TALLERISTAS]
+  [ASIGNACIONES]
+  [ADELANTOS]
+  [SESIONES]
+}
+
+note right of COD : doGet + enrutado + autorización por rol
+note right of SEG : hash SHA-256 + salt + login + token (8 h)
+note right of DBG : acceso a Google Sheets (9 hojas), normaliza encabezados
+note right of C1 : CRUD clientes, pedidos, prendas y medidas por prenda
+note right of C2 : catálogo de talleristas y asignaciones
+note right of C3 : pagos (adelantos numerados AD-0001 y liquidación) y reportes
+note top of DB : moneda única: Bs (Bolivianos) para todos los montos
+note bottom of "Navegador Web (UI)"
+  Tablas de consulta con búsqueda de clientes
+  (CI o Nombre) y talleristas (CI o Nombre),
+  disponible para Jefe y Secretaria (CU-09).
+end note
+
+[Login.html] --> COD : google.script.run
+DJ --> COD : google.script.run
+DS --> COD : google.script.run
+CR --> COD : google.script.run
+
+COD --> SEG
+SEG --> DBG
+COD --> C1
+COD --> C2
+COD --> C3
+C1 --> DBG
+C2 --> DBG
+C3 --> DBG
+DBG --> DB
+@enduml

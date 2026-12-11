@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style><?!= include('CSS') ?></style>
+  <script>window.APP = { token: '<?= token ?>', rol: '<?= rol ?>', nombre: '<?= nombre ?>' };</script>
+  <?!= include('Api') ?>
+</head>
+<body>
+  <?!= include('Navbar') ?>
+  <div class="container">
+    <h2>Pagos y Liquidaciones</h2>
+    <div id="alerta" class="alert d-none"></div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAdelantos" type="button">Adelantos</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPagoCliente" type="button">Pago del cliente por prenda</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLiquidacion" type="button">Liquidación</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- ADELANTOS (REST-01) -->
+      <div class="tab-pane fade show active" id="tabAdelantos">
+        <div class="card shadow-sm mb-4"><div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label">Tallerista</label><select id="aTallerista" class="form-select"></select></div>
+            <div class="col-md-2"><label class="form-label">Antigüedad</label><input id="aAntiguedad" class="form-control" readonly></div>
+            <div class="col-md-4"><label class="form-label">Monto del adelanto (Bs)</label><input id="aMonto" type="number" step="0.01" min="0" class="form-control"></div>
+            <div class="col-md-2"><button id="aBtn" class="btn btn-sas w-100" onclick="registrarAdelanto()">Registrar</button></div>
+          </div>
+          <div id="aMensaje" class="form-text mt-2"></div>
+        </div></div>
+
+        <h5>Adelantos registrados</h5>
+        <div class="mb-2">
+          <input type="text" id="buscarAdelantos" class="form-control" placeholder="Buscar tallerista (CI o Nombre)">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead class="table-dark"><tr><th>#</th><th>Nº Adelanto</th><th>Tallerista</th><th>Monto (Bs)</th><th>Fecha</th><th>Registrado por</th></tr></thead>
+            <tbody id="tablaAdelantos"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAGO TOTAL DEL CLIENTE POR PRENDA (Jefe) -->
+      <div class="tab-pane fade" id="tabPagoCliente">
+        <p class="text-muted">Marque <strong>Cancelado</strong> cuando el cliente haya pagado el total de la prenda y registre la <strong>FechaPago</strong>. Las prendas canceladas (anuladas) no aparecen.</p>
+        <div class="mb-2">
+          <input type="text" id="buscarPagoCliente" class="form-control" placeholder="Buscar cliente (CI o Nombre)">
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped">
+            <thead class="table-dark"><tr><th>Nº Pedido</th><th>Prenda</th><th>Cliente</th><th>Abono (Bs)</th><th>Cancelado</th><th>FechaPago</th><th>Guardar</th></tr></thead>
+            <tbody id="tablaPagoCliente"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LIQUIDACIÓN (REST-02) -->
+      <div class="tab-pane fade" id="tabLiquidacion">
+        <div class="card shadow-sm mb-4"><div class="card-body">
+          <div class="row g-3 align-items-end">
+            <div class="col-md-4"><label class="form-label">Tallerista</label><select id="lTallerista" class="form-select"></select></div>
+            <div class="col-md-3"><label class="form-label">Desde</label><input id="lDesde" type="date" class="form-control"></div>
+            <div class="col-md-3"><label class="form-label">Hasta</label><input id="lHasta" type="date" class="form-control"></div>
+            <div class="col-md-2"><button class="btn btn-sas w-100" onclick="calcular()">Calcular</button></div>
+          </div>
+        </div></div>
+
+        <div id="resultado" class="d-none">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3"><div class="card text-center p-2"><small>Prendas producidas</small><h4 id="rPrendas">0</h4></div></div>
+            <div class="col-md-3"><div class="card text-center p-2"><small>Subtotal a cancelar (Bs)</small><h4 id="rSubtotal">Bs 0.00</h4></div></div>
+            <div class="col-md-3"><div class="card text-center p-2"><small>Adelantos (Bs)</small><h4 id="rAdelantos">Bs 0.00</h4></div></div>
+            <div class="col-md-3"><div class="card text-center p-2 bg-light"><small>Saldo Neto a Pagar (Bs)</small><h4 id="rNeto">Bs 0.00</h4></div></div>
+          </div>
+          <p class="text-muted small">REST-02: solo prendas "Concluido" con fecha real en el periodo y que <strong>no estén canceladas</strong>. Montos en Bs (MON-01).</p>
+          <div class="mb-2">
+            <input type="text" id="buscarLiquidacion" class="form-control" placeholder="Buscar (cliente CI/Nombre o tallerista)">
+          </div>
+          <div class="table-responsive mb-3">
+            <table class="table table-striped">
+              <thead class="table-dark"><tr><th>Nº Pedido</th><th>Prenda</th><th>Cliente</th><th>F. Entrega Real</th><th>Costo (Bs)</th></tr></thead>
+              <tbody id="tablaDetalle"></tbody>
+            </table>
+          </div>
+          <button class="btn btn-success" onclick="confirmarPago()">Confirmar pago y liquidar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    var talleristas = [];
+    var liquidacionActual = null;
+
+    function cargarTalleristas() {
+      api('talleristasParaAsignar', [], function (rows) {
+        talleristas = rows;
+        var opciones = rows.map(function (t) {
+          return '<option value="' + esc(t.ci) + '">' + esc(t.nombre) + '</option>';
+        }).join('') || '<option value="">Sin talleristas</option>';
+        document.getElementById('aTallerista').innerHTML = opciones;
+        document.getElementById('lTallerista').innerHTML = opciones;
+        consultarAntiguedad();
+      });
+    }
+
+    function consultarAntiguedad() {
+      var ci = document.getElementById('aTallerista').value;
+      if (!ci) return;
+      api('infoAdelanto', [ci], function (info) {
+        document.getElementById('aAntiguedad').value = info.mesesAntiguedad + ' meses';
+        var btn = document.getElementById('aBtn');
+        var msg = document.getElementById('aMensaje');
+        if (info.permitido) {
+          btn.disabled = false;
+          msg.className = 'form-text mt-2 text-success';
+          msg.textContent = 'Antigüedad suficiente (' + info.mesesAntiguedad + ' meses). Puede registrar adelantos.';
+        } else {
+          btn.disabled = true;
+          msg.className = 'form-text mt-2 text-danger';
+          msg.textContent = 'No aplica para adelanto. Antigüedad insuficiente (mínimo ' + info.minimoMeses + ' meses).';
+        }
+      });
+    }
+
+    function cargarAdelantos() {
+      api('listarAdelantos', [null], function (rows) {
+        document.getElementById('tablaAdelantos').innerHTML = rows.map(function (a, i) {
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(a.numero) + '</td><td>' + esc(a.tallerista) + '</td><td>' + fmtMoney(a.monto) + '</td>' +
+            '<td>' + esc(a.fecha) + '</td><td>' + esc(a.usuario) + '</td></tr>';
+        }).join('') || '<tr><td colspan="6" class="text-center">Sin adelantos</td></tr>';
+      });
+    }
+
+    function registrarAdelanto() {
+      var datos = {
+        talleristaCI: document.getElementById('aTallerista').value,
+        monto: document.getElementById('aMonto').value
+      };
+      api('registrarAdelanto', [datos], function () {
+        aviso('alerta', 'Adelanto registrado (nº correlativo asignado)');
+        document.getElementById('aMonto').value = '';
+        cargarAdelantos();
+      });
+    }
+
+    function cargarPrendasParaPago() {
+      api('listarPrendasParaPago', [], function (rows) {
+        document.getElementById('tablaPagoCliente').innerHTML = rows.map(function (pr) {
+          return '<tr>' +
+            '<td>' + esc(pr.numPedido) + '</td>' +
+            '<td>' + esc(pr.prenda) + '</td>' +
+            '<td>' + esc(pr.cliente) + '</td>' +
+            '<td>' + fmtMoney(pr.abono) + '</td>' +
+            '<td><input type="checkbox" class="form-check-input" data-cancelado' + (pr.cancelado === 'Si' ? ' checked' : '') + '></td>' +
+            '<td><input type="date" class="form-control form-control-sm" data-fechapago value="' + esc(pr.fechaPago || '') + '"></td>' +
+            '<td><button class="btn btn-sas btn-sm" onclick="marcarPago(this)">Guardar</button></td></tr>';
+        }).join('') || '<tr><td colspan="7" class="text-center">No hay prendas activas pendientes de cobro</td></tr>';
+      });
+    }
+
+    function marcarPago(btn) {
+      var fila = btn.closest('tr');
+      var cancelado = fila.querySelector('[data-cancelado]').checked;
+      api('marcarPagoPrenda', [{
+        numPedido: fila.children[0].textContent.trim(),
+        prenda: fila.children[1].textContent.trim(),
+        cancelado: cancelado,
+        fechaPago: fila.querySelector('[data-fechapago]').value
+      }], function () {
+        aviso('alerta', 'Pago de la prenda actualizado');
+        cargarPrendasParaPago();
+      });
+    }
+
+    function calcular() {
+      var datos = {
+        talleristaCI: document.getElementById('lTallerista').value,
+        desde: document.getElementById('lDesde').value,
+        hasta: document.getElementById('lHasta').value
+      };
+      if (!datos.talleristaCI) return;
+      api('calcularLiquidacion', [datos], function (r) {
+        liquidacionActual = r;
+        document.getElementById('resultado').classList.remove('d-none');
+        document.getElementById('rPrendas').textContent = r.totalPrendas;
+        document.getElementById('rSubtotal').textContent = fmtMoney(r.subtotal);
+        document.getElementById('rAdelantos').textContent = fmtMoney(r.totalAdelantos);
+        document.getElementById('rNeto').textContent = fmtMoney(r.totalNeto);
+        document.getElementById('tablaDetalle').innerHTML = r.detalle.map(function (d) {
+          return '<tr><td>' + esc(d.numPedido) + '</td><td>' + esc(d.prenda) + '</td><td>' + esc(d.cliente) + '</td>' +
+            '<td>' + esc(d.fechaEntregaReal) + '</td><td>' + fmtMoney(d.costoConfeccion) + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="text-center">Sin prendas concluidas en el periodo</td></tr>';
+      });
+    }
+
+    function confirmarPago() {
+      if (!liquidacionActual) return;
+      if (!confirm('¿Confirmar el pago y marcar los trabajos como Liquidado?')) return;
+      var datos = {
+        talleristaCI: liquidacionActual.talleristaCI,
+        desde: liquidacionActual.desde,
+        hasta: liquidacionActual.hasta
+      };
+      api('confirmarLiquidacion', [datos], function (res) {
+        aviso('alerta', 'Liquidación confirmada (' + res.marcados + ' trabajos)');
+        document.getElementById('resultado').classList.add('d-none');
+        liquidacionActual = null;
+        cargarAdelantos();
+      });
+    }
+
+    document.getElementById('aTallerista').addEventListener('change', consultarAntiguedad);
+
+    cargarTalleristas();
+    cargarAdelantos();
+    cargarPrendasParaPago();
+  </script>
+</body>
+</html>

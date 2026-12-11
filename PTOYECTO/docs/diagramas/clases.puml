@@ -1,0 +1,83 @@
+@startuml clases
+class Usuario {
+  -id: int
+  -nombre: String
+  -usuario: String
+  -claveHash: String
+  -salt: String
+  -rol: Rol {Jefe, Secretaria}
+  -activo: boolean
+}
+class Cliente {
+  -id: int
+  -ci: String
+  -nombre: String
+  -celular: String
+  -direccion: String
+  -activo: boolean
+}
+class Pedido {
+  -id: int
+  -numPedido: String
+  -clienteCI: String
+  -fechaPedido: Date
+  -fechaEntrega: Date
+  -estado: Estado {Pendiente, Asignado, Concluido, Liquidado}
+  -activo: boolean
+}
+class Prenda {
+  -id: int
+  -numPedido: String
+  -prenda: String // Traje | Chaleco | Pantalón
+  -cancelada: boolean // prenda anulada: no se confecciona ni se liquida
+  -abono: Double // Bs: lo que el cliente deja por adelantado
+  -cancelado: boolean // Bs: el cliente ya pagó el total de la prenda
+  -fechaPago: Date
+}
+class Medida {
+  -id: int
+  -numPedido: String
+  -prenda: String // Traje | Chaleco | Pantalón
+  -pecho: Double
+  -cintura: Double
+  -cadera: Double
+  -largo: Double
+  -hombro: Double
+  -manga: Double
+  -cuello: Double
+  -observaciones: String
+}
+class Tallerista {
+  -id: int
+  -ci: String
+  -nombre: String
+  -celular: String
+  -fechaIngreso: Date
+  -costoConfeccion: Double // Bs
+  -activo: boolean
+}
+class Asignacion {
+  -id: int
+  -numPedido: String
+  -talleristaCI: String
+  -estado: Estado {Pendiente, Asignado, Concluido, Liquidado}
+  -fechaEntregaReal: Date
+  -costoConfeccion: Double // Bs
+}
+class Adelanto {
+  -id: int
+  -numero: String // correlativo AD-0001, AD-0002, ...
+  -talleristaCI: String
+  -monto: Double // Bs
+  -fecha: Date
+  -usuario: String
+}
+
+Cliente "1" -- "*" Pedido : realiza
+Pedido "1" -- "1..3" Prenda : contiene
+Prenda "1" -- "1" Medida : tiene
+Pedido "1" -- "0..*" Asignacion : se asigna
+Tallerista "1" -- "*" Asignacion : ejecuta
+Tallerista "1" -- "*" Adelanto : recibe
+Usuario "1" -- "*" Adelanto : registra
+@enduml
